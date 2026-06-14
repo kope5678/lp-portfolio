@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LP制作ポートフォリオ v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans JP',sans-serif;color:#333;background:#f5f5f7;line-height:1.8;overflow-x:hidden}
+
+/* ===== Scroll Animation ===== */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .7s ease,transform .7s ease}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .7s ease,transform .7s ease}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+.reveal-scale{opacity:0;transform:scale(.92);transition:opacity .6s ease,transform .6s ease}
+.reveal-scale.visible{opacity:1;transform:scale(1)}
+.stagger-1{transition-delay:.1s}
+.stagger-2{transition-delay:.2s}
+.stagger-3{transition-delay:.3s}
+.stagger-4{transition-delay:.4s}
+
+/* ===== Portfolio Shell ===== */
+.portfolio-header{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,0,0,.06);padding:16px 24px;position:sticky;top:0;z-index:100}
+.portfolio-header-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.portfolio-logo{font-family:'Noto Serif JP',serif;font-size:18px;font-weight:900;color:#222;letter-spacing:.02em}
+.portfolio-logo span{background:linear-gradient(135deg,#534AB7,#7B6FE0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.portfolio-nav{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{padding:10px 22px;border:1.5px solid #ddd;border-radius:28px;background:#fff;color:#666;font-size:13px;cursor:pointer;transition:all .3s;font-family:inherit;font-weight:500}
+.tab-btn:hover{border-color:#999;color:#333;transform:translateY(-1px)}
+.tab-btn.active{background:linear-gradient(135deg,#534AB7,#7B6FE0);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(83,74,183,.35)}
+
+.portfolio-intro{max-width:960px;margin:0 auto;padding:48px 24px 28px;text-align:center}
+.portfolio-intro h1{font-family:'Noto Serif JP',serif;font-size:28px;font-weight:900;margin-bottom:10px;color:#1a1a2e}
+.portfolio-intro p{font-size:15px;color:#888;max-width:560px;margin:0 auto}
+
+.lp-container{max-width:960px;margin:0 auto;padding:0 24px 60px}
+.lp-preview-frame{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 40px rgba(0,0,0,.1);display:none}
+.lp-preview-frame.active{display:block}
+.browser-bar{background:linear-gradient(180deg,#f6f6f6,#ececec);padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #ddd}
+.browser-dot{width:11px;height:11px;border-radius:50%}
+.browser-dot.r{background:#ff5f57}
+.browser-dot.y{background:#febc2e}
+.browser-dot.g{background:#28c840}
+.browser-url{flex:1;background:#fff;border:1px solid #ddd;border-radius:8px;padding:6px 14px;font-size:12px;color:#999;margin-left:8px}
+
+/* ===== Wave Dividers ===== */
+.wave-divider{width:100%;overflow:hidden;line-height:0}
+.wave-divider svg{display:block;width:100%;height:auto}
+
+/* ===== Pulse CTA ===== */
+@keyframes pulse-ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.5);opacity:0}}
+.cta-pulse{position:relative;display:inline-block}
+.cta-pulse::before{content:'';position:absolute;inset:-4px;border-radius:inherit;background:inherit;opacity:0;animation:pulse-ring 2s ease-out infinite}
+
+/* ===== Float shapes ===== */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.float{animation:float 4s ease-in-out infinite}
+.float-delay{animation:float 4s ease-in-out 1.5s infinite}
+
+/* ===== Media Logos ===== */
+.media-logos{display:flex;justify-content:center;align-items:center;gap:32px;flex-wrap:wrap;padding:20px 0}
+.media-logo{font-size:15px;font-weight:700;color:#bbb;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+
+/* ===== FAQ Accordion ===== */
+.faq-item{border-bottom:1px solid #eee}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:18px 0;cursor:pointer;font-size:15px;font-weight:500;color:#333;transition:color .2s}
+.faq-q:hover{color:#534AB7}
+.faq-q .arrow{transition:transform .3s;font-size:18px;color:#999}
+.faq-q.open .arrow{transform:rotate(180deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s;padding:0 0}
+.faq-a.open{max-height:300px;padding:0 0 18px}
+.faq-a p{font-size:14px;color:#666;line-height:1.8}
+
+/* =====================================================
+   LP1: 副業・ビジネス
+   ===================================================== */
+.lp1-hero{background:#0f0f23;color:#fff;padding:80px 40px 72px;text-align:center;position:relative;overflow:hidden}
+.lp1-hero-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lp1-hero-bg .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(83,74,183,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(83,74,183,.12) 1px,transparent 1px);background-size:48px 48px}
+.lp1-hero-bg .glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(83,74,183,.25) 0%,transparent 70%);top:-80px;right:-100px}
+.lp1-hero-bg .glow2{position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(123,111,224,.2) 0%,transparent 70%);bottom:-60px;left:-80px}
+.lp1-hero .content{position:relative;z-index:1}
+.lp1-hero .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(83,74,183,.3);border:1px solid rgba(83,74,183,.5);color:#c4bfff;font-size:13px;padding:8px 22px;border-radius:24px;margin-bottom:24px;backdrop-filter:blur(4px)}
+.lp1-hero .badge::before{content:'⚡'}
+.lp1-hero h1{font-family:'Noto Serif JP',serif;font-size:42px;font-weight:900;line-height:1.4;margin-bottom:16px;letter-spacing:-.02em}
+.lp1-hero h1 em{font-style:normal;background:linear-gradient(135deg,#a78bfa,#c4bfff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lp1-hero .sub{font-size:16px;color:rgba(255,255,255,.55);margin-bottom:36px}
+.btn-lp1{background:linear-gradient(135deg,#6C5CE7,#a78bfa);color:#fff;border:none;padding:18px 52px;border-radius:12px;font-size:17px;cursor:pointer;font-family:inherit;font-weight:700;transition:transform .2s,box-shadow .2s;box-shadow:0 6px 24px rgba(108,92,231,.4);letter-spacing:.04em}
+.btn-lp1:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(108,92,231,.5)}
+.lp1-hero .micro{font-size:12px;color:rgba(255,255,255,.4);margin-top:14px}
+
+.lp1-stats{display:grid;grid-template-columns:repeat(3,1fr);background:#fff}
+.lp1-stat{text-align:center;padding:40px 16px;border-right:1px solid #f0f0f0;position:relative}
+.lp1-stat:last-child{border-right:none}
+.lp1-stat .num{font-family:'Noto Serif JP',serif;font-size:44px;font-weight:900;background:linear-gradient(135deg,#6C5CE7,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lp1-stat .label{font-size:13px;color:#999;margin-top:6px;font-weight:500}
+
+.lp1-section{padding:64px 40px;background:#fff}
+.lp1-section.alt{background:#f8f7ff}
+.section-tag{display:inline-block;font-size:12px;font-weight:700;color:#6C5CE7;background:rgba(108,92,231,.08);padding:6px 16px;border-radius:20px;margin-bottom:16px;letter-spacing:.1em}
+.lp1-section h2{font-family:'Noto Serif JP',serif;font-size:26px;font-weight:900;text-align:center;margin-bottom:12px;color:#1a1a2e}
+.lp1-section .sec-sub{text-align:center;font-size:14px;color:#999;margin-bottom:40px}
+
+.step-list{max-width:560px;margin:0 auto}
+.step-item{display:flex;gap:20px;margin-bottom:36px;align-items:flex-start}
+.step-icon{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#6C5CE7,#a78bfa);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700;position:relative}
+.step-icon svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.step-connector{position:absolute;left:50%;top:56px;width:2px;height:28px;background:linear-gradient(180deg,#a78bfa,transparent)}
+.step-text h3{font-size:17px;font-weight:700;margin-bottom:6px;color:#1a1a2e}
+.step-text p{font-size:14px;color:#888;line-height:1.7}
+
+.testi-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:640px;margin:0 auto}
+.testi-card{background:#fff;border:1px solid #eee;border-radius:16px;padding:24px;transition:transform .3s,box-shadow .3s}
+.testi-card:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.testi-card .stars{color:#f59e0b;font-size:14px;letter-spacing:2px;margin-bottom:10px}
+.testi-card .person{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.testi-card .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#6C5CE7,#a78bfa);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.testi-card .name{font-size:14px;font-weight:700;color:#333}
+.testi-card .role{font-size:12px;color:#999}
+.testi-card blockquote{font-size:13px;color:#555;line-height:1.8;border:none;padding:0;margin:0}
+
+.lp1-cta-bottom{background:linear-gradient(160deg,#0f0f23,#1a1a3e);padding:64px 40px;text-align:center;position:relative;overflow:hidden}
+.lp1-cta-bottom .glow-bg{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(108,92,231,.2) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%)}
+.lp1-cta-bottom .content{position:relative;z-index:1}
+.lp1-cta-bottom .limited{color:#f59e0b;font-size:14px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:6px}
+.lp1-cta-bottom .limited::before{content:'';width:8px;height:8px;border-radius:50%;background:#f59e0b;animation:pulse-ring 1.5s ease-out infinite}
+.lp1-cta-bottom p{color:rgba(255,255,255,.6);font-size:16px;margin-bottom:28px}
+
+/* =====================================================
+   LP2: 美容・コスメ
+   ===================================================== */
+.lp2-hero{background:linear-gradient(170deg,#fff9fb 0%,#ffe4ef 40%,#ffd1e8 100%);padding:72px 40px;text-align:center;position:relative;overflow:hidden}
+.lp2-hero-deco{position:absolute;pointer-events:none}
+.lp2-deco1{width:240px;height:240px;border-radius:50%;background:rgba(224,93,138,.08);top:-40px;right:-60px}
+.lp2-deco2{width:180px;height:180px;border-radius:50%;background:rgba(199,61,110,.06);bottom:-30px;left:-40px}
+.lp2-deco3{width:120px;height:120px;border-radius:60% 40% 70% 30%;background:rgba(237,147,177,.1);top:40%;left:8%}
+.lp2-hero .content{position:relative;z-index:1}
+.lp2-hero .tag{font-size:12px;color:#993556;background:rgba(153,53,86,.1);border:1px solid rgba(153,53,86,.15);padding:8px 22px;border-radius:24px;display:inline-block;margin-bottom:24px;font-weight:500;letter-spacing:.06em}
+.lp2-hero h1{font-family:'Zen Maru Gothic',sans-serif;font-size:38px;font-weight:700;color:#2d0a1a;line-height:1.45;margin-bottom:14px}
+.lp2-hero h1 em{font-style:normal;color:#c73d6e}
+.lp2-hero .sub{font-size:15px;color:#b83d6b;margin-bottom:32px}
+.btn-lp2{background:linear-gradient(135deg,#e05d8a,#c73d6e);color:#fff;border:none;padding:18px 52px;border-radius:32px;font-size:16px;cursor:pointer;font-family:inherit;font-weight:700;transition:transform .2s,box-shadow .2s;box-shadow:0 6px 24px rgba(199,61,110,.3);letter-spacing:.06em}
+.btn-lp2:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(199,61,110,.4)}
+
+.lp2-product{padding:56px 40px;background:#fff;text-align:center}
+.product-showcase{display:flex;align-items:center;justify-content:center;gap:40px;flex-wrap:wrap}
+.product-img{width:220px;height:300px;border-radius:110px 110px 24px 24px;background:linear-gradient(170deg,#ffe4ef 0%,#ffc8de 50%,#ffb3d1 100%);border:1px solid #ffd6e7;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.product-img .bottle{width:60px;height:160px;border-radius:16px 16px 8px 8px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.3));border:1px solid rgba(255,255,255,.6);position:relative}
+.product-img .bottle::before{content:'';position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#ddd,#bbb);border:1px solid #ccc}
+.product-img .bottle::after{content:'B';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Noto Serif JP',serif;font-size:20px;font-weight:900;color:rgba(199,61,110,.3)}
+.product-img .label{position:absolute;bottom:24px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#993556;font-weight:500}
+.product-points{text-align:left}
+.product-points .point{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:14px;color:#555}
+.product-points .check{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#e05d8a,#c73d6e);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+
+.lp2-section{padding:56px 40px}
+.lp2-section.white{background:#fff}
+.lp2-section.pink{background:#fff9fb}
+.lp2-section h2{font-family:'Zen Maru Gothic',sans-serif;font-size:24px;font-weight:700;text-align:center;margin-bottom:12px;color:#2d0a1a}
+.lp2-section .sec-sub{text-align:center;font-size:14px;color:#b83d6b;margin-bottom:36px}
+
+.feat-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:600px;margin:0 auto}
+.feat-card2{padding:24px;border:1px solid #ffd6e7;border-radius:16px;background:#fff;transition:transform .3s,box-shadow .3s}
+.feat-card2:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(199,61,110,.1)}
+.feat-card2 .feat-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#ffe4ef,#ffc8de);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.feat-card2 .feat-icon svg{width:24px;height:24px;stroke:#c73d6e;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feat-card2 strong{display:block;font-size:15px;font-weight:700;color:#2d0a1a;margin-bottom:6px}
+.feat-card2 span{font-size:13px;color:#b83d6b;line-height:1.7}
+
+.satisfaction-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:500px;margin:0 auto}
+.sat-box{text-align:center;padding:32px 20px;background:#fff;border-radius:16px;border:1px solid #ffd6e7}
+.sat-box .sat-num{font-family:'Noto Serif JP',serif;font-size:48px;font-weight:900;color:#c73d6e;line-height:1}
+.sat-box .sat-unit{font-size:18px;color:#c73d6e;font-weight:700}
+.sat-box .sat-label{font-size:13px;color:#b83d6b;margin-top:8px;font-weight:500}
+.sat-box .sat-note{font-size:11px;color:#ccc;margin-top:4px}
+
+.voice-card2{background:#fff;border:1px solid #ffd6e7;border-radius:16px;padding:20px 24px;margin-bottom:16px;max-width:560px;margin-left:auto;margin-right:auto;transition:transform .3s}
+.voice-card2:hover{transform:translateY(-2px)}
+.voice-card2 .voice-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.voice-card2 .voice-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffc8de,#ffb3d1);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#993556}
+.voice-card2 .voice-info .name{font-size:13px;font-weight:700;color:#2d0a1a}
+.voice-card2 .voice-info .stars{color:#f59e0b;font-size:12px;letter-spacing:1px}
+.voice-card2 p{font-size:13px;color:#555;line-height:1.8}
+
+.lp2-price{padding:64px 40px;text-align:center;background:linear-gradient(170deg,#fff9fb,#ffe4ef)}
+.lp2-price h2{font-family:'Zen Maru Gothic',sans-serif;font-size:24px;font-weight:700;margin-bottom:28px;color:#2d0a1a}
+.price-card{display:inline-block;background:#fff;border:2px solid #e05d8a;border-radius:20px;padding:36px 56px;margin-bottom:28px;position:relative;box-shadow:0 8px 32px rgba(199,61,110,.12)}
+.price-card .ribbon{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#e05d8a,#c73d6e);color:#fff;font-size:12px;font-weight:700;padding:5px 20px;border-radius:20px}
+.price-card .original{font-size:15px;color:#999;text-decoration:line-through;margin-top:8px}
+.price-card .price-main{font-family:'Noto Serif JP',serif;font-size:52px;font-weight:900;color:#2d0a1a;margin:8px 0 4px}
+.price-card .price-main span{font-size:20px;font-weight:500}
+.price-card .tax{font-size:14px;color:#b83d6b}
+.lp2-price .notes{font-size:12px;color:#999;margin-bottom:24px}
+
+/* =====================================================
+   LP3: スクール・教育
+   ===================================================== */
+.lp3-hero{background:#0a1628;padding:80px 40px;text-align:center;position:relative;overflow:hidden}
+.lp3-hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lp3-dots{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(29,158,117,.15) 1px,transparent 1px);background-size:32px 32px}
+.lp3-glow{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(29,158,117,.15) 0%,transparent 60%);top:-120px;left:50%;transform:translateX(-50%)}
+.lp3-hero .content{position:relative;z-index:1}
+.lp3-hero .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(29,158,117,.2);border:1px solid rgba(29,158,117,.4);color:#5DCAA5;font-size:13px;padding:8px 22px;border-radius:6px;margin-bottom:24px;font-weight:600;letter-spacing:.06em}
+.lp3-hero h1{font-family:'Noto Serif JP',serif;font-size:40px;font-weight:900;color:#fff;line-height:1.4;margin-bottom:14px}
+.lp3-hero h1 em{font-style:normal;color:#5DCAA5}
+.lp3-hero .sub{font-size:15px;color:#7da3c0;margin-bottom:36px}
+.btn-lp3{background:linear-gradient(135deg,#1D9E75,#27b887);color:#fff;border:none;padding:18px 52px;border-radius:10px;font-size:16px;cursor:pointer;font-family:inherit;font-weight:700;transition:transform .2s,box-shadow .2s;box-shadow:0 6px 24px rgba(29,158,117,.4);letter-spacing:.04em}
+.btn-lp3:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(29,158,117,.5)}
+
+.lp3-numbers{display:grid;grid-template-columns:repeat(4,1fr);background:#fff}
+.lp3-num-item{text-align:center;padding:36px 12px;border-right:1px solid #f0f0f0}
+.lp3-num-item:last-child{border-right:none}
+.lp3-num-item .val{font-family:'Noto Serif JP',serif;font-size:36px;font-weight:900;color:#0a1628}
+.lp3-num-item .lbl{font-size:12px;color:#999;margin-top:4px;font-weight:500}
+
+.lp3-section{padding:64px 40px}
+.lp3-section.white{background:#fff}
+.lp3-section.gray{background:#f4f8fc}
+.lp3-tag{display:inline-block;font-size:12px;font-weight:700;color:#1D9E75;background:rgba(29,158,117,.08);padding:6px 16px;border-radius:20px;margin-bottom:16px;letter-spacing:.1em}
+.lp3-section h2{font-family:'Noto Serif JP',serif;font-size:26px;font-weight:900;margin-bottom:12px;color:#0a1628;text-align:center}
+.lp3-section .sec-sub{text-align:center;font-size:14px;color:#999;margin-bottom:40px}
+
+.curr-timeline2{max-width:560px;margin:0 auto;position:relative;padding-left:36px}
+.curr-timeline2::before{content:'';position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,#1D9E75,#5DCAA5,rgba(93,202,165,.2))}
+.curr-item2{position:relative;margin-bottom:32px}
+.curr-item2::before{content:'';position:absolute;left:-25px;top:6px;width:14px;height:14px;border-radius:50%;background:#1D9E75;border:3px solid #fff;box-shadow:0 0 0 2px #1D9E75;z-index:1}
+.curr-item2 .week{font-size:12px;color:#1D9E75;font-weight:700;margin-bottom:4px;letter-spacing:.06em}
+.curr-item2 h3{font-size:17px;font-weight:700;color:#0a1628;margin-bottom:4px}
+.curr-item2 p{font-size:14px;color:#888;line-height:1.7}
+
+.lp3-instructor2{max-width:560px;margin:0 auto;background:#f4f8fc;border-radius:20px;padding:32px;display:flex;gap:24px;align-items:flex-start;border:1px solid #e4eef7}
+.lp3-avatar2{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#0a1628,#1a3050);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;flex-shrink:0;font-family:'Noto Serif JP',serif}
+.lp3-instructor2 .inst-name{font-size:18px;font-weight:700;color:#0a1628;margin-bottom:2px}
+.lp3-instructor2 .inst-title{font-size:13px;color:#1D9E75;font-weight:600;margin-bottom:10px}
+.lp3-instructor2 p{font-size:14px;color:#666;line-height:1.8}
+
+.plan-grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:580px;margin:0 auto}
+.plan-card2{background:#fff;border:1px solid #e4eef7;border-radius:20px;padding:32px 24px;transition:transform .3s,box-shadow .3s;text-align:center}
+.plan-card2:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.plan-card2.featured{border:2px solid #1D9E75;position:relative}
+.plan-card2.featured::before{content:'人気No.1';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1D9E75,#27b887);color:#fff;font-size:11px;font-weight:700;padding:4px 18px;border-radius:12px}
+.plan-card2 .plan-name{font-size:15px;color:#888;margin-bottom:16px;font-weight:500}
+.plan-card2 .plan-price{font-family:'Noto Serif JP',serif;font-size:36px;font-weight:900;color:#0a1628;margin-bottom:4px}
+.plan-card2 .plan-price span{font-size:14px;font-weight:400;color:#888}
+.plan-card2 .plan-note{font-size:13px;color:#999;margin-bottom:20px}
+.plan-card2 ul{list-style:none;text-align:left;margin-bottom:24px}
+.plan-card2 ul li{font-size:13px;color:#555;padding:6px 0 6px 24px;position:relative;border-bottom:1px solid #f5f5f5}
+.plan-card2 ul li:last-child{border-bottom:none}
+.plan-card2 ul li::before{content:'✓';position:absolute;left:0;color:#1D9E75;font-weight:700}
+.plan-card2 button{width:100%;padding:14px;border:1.5px solid #1D9E75;border-radius:12px;background:transparent;color:#1D9E75;font-size:15px;cursor:pointer;font-family:inherit;font-weight:700;transition:all .2s}
+.plan-card2.featured button{background:linear-gradient(135deg,#1D9E75,#27b887);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(29,158,117,.3)}
+.plan-card2 button:hover{background:#1D9E75;color:#fff}
+
+.lp3-cta-bottom{background:linear-gradient(160deg,#0a1628,#152e4d);padding:64px 40px;text-align:center;position:relative;overflow:hidden}
+.lp3-cta-bottom .dot-bg{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(29,158,117,.08) 1px,transparent 1px);background-size:24px 24px}
+.lp3-cta-bottom .content{position:relative;z-index:1}
+.lp3-cta-bottom p{color:#7da3c0;font-size:16px;margin-bottom:28px}
+
+/* ===== Portfolio Footer ===== */
+.portfolio-footer{max-width:960px;margin:0 auto;padding:40px 24px;text-align:center;color:#aaa;font-size:12px}
+
+/* ===== Responsive ===== */
+@media(max-width:640px){
+  .lp1-hero h1,.lp3-hero h1{font-size:28px}
+  .lp2-hero h1{font-size:26px}
+  .lp1-stats{grid-template-columns:1fr}
+  .lp1-stat{border-right:none;border-bottom:1px solid #f0f0f0;padding:28px 16px}
+  .lp1-stat:last-child{border-bottom:none}
+  .testi-grid{grid-template-columns:1fr}
+  .feat-grid2{grid-template-columns:1fr}
+  .satisfaction-row{grid-template-columns:1fr}
+  .plan-grid2{grid-template-columns:1fr}
+  .lp3-numbers{grid-template-columns:1fr 1fr}
+  .lp3-num-item{border-bottom:1px solid #f0f0f0}
+  .lp3-instructor2{flex-direction:column;align-items:center;text-align:center}
+  .product-showcase{flex-direction:column}
+  .lp1-hero,.lp2-hero,.lp3-hero{padding:56px 24px}
+  .lp1-section,.lp2-section,.lp3-section{padding:48px 24px}
+  .lp1-cta-bottom,.lp3-cta-bottom,.lp2-price{padding:48px 24px}
+}
+</style>
+</head>
+<body>
+
+<!-- Portfolio Header -->
+<header class="portfolio-header">
+  <div class="portfolio-header-inner">
+    <div class="portfolio-logo"><span>LP</span> Portfolio</div>
+    <nav class="portfolio-nav">
+      <button class="tab-btn active" onclick="showLP(1,this)">副業・ビジネス</button>
+      <button class="tab-btn" onclick="showLP(2,this)">美容・コスメ</button>
+      <button class="tab-btn" onclick="showLP(3,this)">スクール・教育</button>
+    </nav>
+  </div>
+</header>
+
+<div class="portfolio-intro">
+  <h1>ランディングページ制作サンプル</h1>
+  <p>ジャンルごとに最適なトーン・構成・導線を設計します。<br>以下3種類のサンプルLPをご確認ください。</p>
+</div>
+
+<div class="lp-container">
+
+<!-- ================================================================
+     LP1: 副業・ビジネス
+     ================================================================ -->
+<div class="lp-preview-frame active" id="lp1">
+  <div class="browser-bar">
+    <span class="browser-dot r"></span><span class="browser-dot y"></span><span class="browser-dot g"></span>
+    <span class="browser-url">https://sidejob-roadmap.example.com</span>
+  </div>
+
+  <div class="lp1-hero">
+    <div class="lp1-hero-bg">
+      <div class="grid"></div>
+      <div class="glow float"></div>
+      <div class="glow2 float-delay"></div>
+    </div>
+    <div class="content">
+      <div class="badge reveal">副業で月5万円を最短60日で達成</div>
+      <h1 class="reveal">会社員のまま始める<br><em>副業ロードマップ</em></h1>
+      <p class="sub reveal">スキルゼロ・時間なしでもOK。実績者500名が証明した再現性の高いメソッド。</p>
+      <div class="cta-pulse reveal" style="border-radius:12px">
+        <button class="btn-lp1">無料説明会に申し込む →</button>
+      </div>
+      <p class="micro reveal">※ 説明会後の強引な勧誘は一切ありません</p>
+    </div>
+  </div>
+
+  <div class="lp1-stats">
+    <div class="lp1-stat reveal"><div class="num" data-count="500">0</div><div class="label">受講者数</div></div>
+    <div class="lp1-stat reveal stagger-1"><div class="num" data-count="92" data-suffix="%">0</div><div class="label">60日以内に収益化</div></div>
+    <div class="lp1-stat reveal stagger-2"><div class="num" data-count="52000" data-prefix="¥">0</div><div class="label">平均月収（3ヶ月後）</div></div>
+  </div>
+
+  <!-- Media Logos -->
+  <div style="padding:32px 40px;background:#fff;border-top:1px solid #f5f5f5">
+    <p style="text-align:center;font-size:12px;color:#bbb;margin-bottom:16px;font-weight:500;letter-spacing:.1em">MEDIA</p>
+    <div class="media-logos reveal">
+      <span class="media-logo">Forbes</span>
+      <span class="media-logo">東洋経済</span>
+      <span class="media-logo">NewsPicks</span>
+      <span class="media-logo">日経ビジネス</span>
+      <span class="media-logo">PRESIDENT</span>
+    </div>
+  </div>
+
+  <div class="lp1-section alt">
+    <div style="text-align:center"><span class="section-tag reveal">HOW IT WORKS</span></div>
+    <h2 class="reveal">たった3ステップで副収入</h2>
+    <p class="sec-sub reveal">迷わず進めるロードマップ式。挫折率はわずか8%。</p>
+    <div class="step-list">
+      <div class="step-item reveal">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-text">
+          <h3>スキルの棚卸し</h3>
+          <p>あなたの職務経験・得意分野を可視化。副収入に変えられるスキルを個別診断で特定します。</p>
+        </div>
+      </div>
+      <div class="step-item reveal stagger-1">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-text">
+          <h3>案件獲得テンプレート</h3>
+          <p>提案文・ポートフォリオ・価格設定まで全てテンプレ化。初案件は最短2週間で獲得可能。</p>
+        </div>
+      </div>
+      <div class="step-item reveal stagger-2">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <div class="step-text">
+          <h3>仕組み化・自動化</h3>
+          <p>受注→納品の流れを仕組み化。月5万円の収益を維持しながら本業と無理なく両立できます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp1-section">
+    <div style="text-align:center"><span class="section-tag reveal">VOICE</span></div>
+    <h2 class="reveal">受講者の声</h2>
+    <p class="sec-sub reveal">500名以上が副収入を実現しています</p>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <div class="person">
+          <div class="avatar">YT</div>
+          <div><div class="name">Y.T さん</div><div class="role">30代・営業職</div></div>
+        </div>
+        <blockquote>開始45日で初報酬。今は月8万円を安定して稼いでいます。本業の営業スキルがそのまま活きました。テンプレートがあるので提案で迷うことがなかった。</blockquote>
+      </div>
+      <div class="testi-card reveal stagger-1">
+        <div class="stars">★★★★★</div>
+        <div class="person">
+          <div class="avatar">MK</div>
+          <div><div class="name">M.K さん</div><div class="role">40代・事務職</div></div>
+        </div>
+        <blockquote>パソコンが苦手でしたが、テンプレートのおかげで迷わず進められました。3ヶ月目で月5万円達成！もっと早く始めればよかったです。</blockquote>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="lp1-section alt">
+    <div style="text-align:center"><span class="section-tag reveal">FAQ</span></div>
+    <h2 class="reveal">よくある質問</h2>
+    <div style="max-width:560px;margin:32px auto 0" class="reveal">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">本業が忙しくても両立できますか？<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>はい。受講者の80%がフルタイム勤務です。1日30分〜1時間の作業時間で取り組めるカリキュラムになっています。</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">特別なスキルがなくても大丈夫ですか？<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>もちろんです。受講者の70%が「特技なし」からスタートしています。棚卸しワークで隠れた強みを発見するところから始めます。</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">途中で辞めたい場合はどうすればいいですか？<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>30日間の全額返金保証がございます。理由を問わず返金対応いたしますので、安心してお申し込みください。</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp1-cta-bottom">
+    <div class="glow-bg"></div>
+    <div class="content">
+      <div class="limited reveal">残り枠わずか — 今月の募集は先着30名限定</div>
+      <p class="reveal">副業で人生の選択肢を広げませんか？</p>
+      <div class="cta-pulse reveal" style="border-radius:12px">
+        <button class="btn-lp1">今すぐ無料で申し込む →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     LP2: 美容・コスメ
+     ================================================================ -->
+<div class="lp-preview-frame" id="lp2">
+  <div class="browser-bar">
+    <span class="browser-dot r"></span><span class="browser-dot y"></span><span class="browser-dot g"></span>
+    <span class="browser-url">https://botanical-serum.example.com</span>
+  </div>
+
+  <div class="lp2-hero">
+    <div class="lp2-hero-deco lp2-deco1 float"></div>
+    <div class="lp2-hero-deco lp2-deco2 float-delay"></div>
+    <div class="lp2-hero-deco lp2-deco3 float"></div>
+    <div class="content">
+      <div class="tag reveal">皮膚科医監修 × ボタニカル処方</div>
+      <h1 class="reveal">乾燥・毛穴・くすみを<br><em>まとめてケア</em></h1>
+      <p class="sub reveal">敏感肌でも使えるボタニカルセラム。初回限定66%OFF</p>
+      <div class="cta-pulse reveal" style="border-radius:32px">
+        <button class="btn-lp2">初回限定セットを試す →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave divider -->
+  <div class="wave-divider" style="background:#fff;margin-top:-1px">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none" style="height:40px">
+      <path d="M0 30 Q300 60 600 30 T1200 30 V60 H0Z" fill="#ffe4ef" opacity=".3"/>
+      <path d="M0 35 Q300 55 600 35 T1200 35 V60 H0Z" fill="#fff"/>
+    </svg>
+  </div>
+
+  <div class="lp2-product">
+    <div class="product-showcase">
+      <div class="product-img reveal-left float">
+        <div class="bottle"></div>
+        <div class="label">botanical serum</div>
+      </div>
+      <div class="product-points reveal-right">
+        <div class="point"><div class="check">✓</div>4つの美容成分を1本に凝縮</div>
+        <div class="point"><div class="check">✓</div>皮膚科医と共同開発した処方</div>
+        <div class="point"><div class="check">✓</div>パラベン・アルコール・合成着色料フリー</div>
+        <div class="point"><div class="check">✓</div>モニター満足度96%</div>
+        <div class="point"><div class="check">✓</div>初回限定66%OFF・送料無料</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp2-section pink">
+    <h2 class="reveal">4つの美容成分が一本に</h2>
+    <p class="sec-sub reveal">それぞれが主役級の成分を、絶妙なバランスで配合</p>
+    <div class="feat-grid2">
+      <div class="feat-card2 reveal stagger-1">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg></div>
+        <strong>ヒト型セラミド</strong>
+        <span>肌のバリア機能を根本から補修。角質層のラメラ構造を整え、うるおいを閉じ込めます。</span>
+      </div>
+      <div class="feat-card2 reveal stagger-2">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9 9,9"/></svg></div>
+        <strong>ビタミンC誘導体</strong>
+        <span>くすみ・メラニンに集中アプローチ。安定型APPS配合で刺激を抑えながら透明感のある肌へ。</span>
+      </div>
+      <div class="feat-card2 reveal stagger-3">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg></div>
+        <strong>ヒアルロン酸</strong>
+        <span>3種の分子サイズで角質層の隅々まで浸透。72時間うるおいをキープする処方設計。</span>
+      </div>
+      <div class="feat-card2 reveal stagger-4">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <strong>ナイアシンアミド</strong>
+        <span>毛穴・凹凸をなめらかに整え、きめ細かい肌に導きます。セラミドとの相乗効果も。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp2-section white">
+    <h2 class="reveal">モニター満足度</h2>
+    <p class="sec-sub reveal">30名のモニターが2週間使用した結果</p>
+    <div class="satisfaction-row">
+      <div class="sat-box reveal"><div class="sat-num" data-count="96">0</div><div class="sat-unit">%</div><div class="sat-label">保湿力の実感</div><div class="sat-note">※自社調べ</div></div>
+      <div class="sat-box reveal stagger-1"><div class="sat-num" data-count="94">0</div><div class="sat-unit">%</div><div class="sat-label">リピート希望</div><div class="sat-note">※使用2週間後</div></div>
+    </div>
+  </div>
+
+  <div class="lp2-section pink">
+    <h2 class="reveal">お客様の声</h2>
+    <p class="sec-sub reveal">多くの方からうれしいお声をいただいています</p>
+    <div class="voice-card2 reveal">
+      <div class="voice-top">
+        <div class="voice-avatar">A</div>
+        <div class="voice-info"><div class="name">30代 / 乾燥肌</div><div class="stars">★★★★★</div></div>
+      </div>
+      <p>2週間で毛穴が目立たなくなりました。テクスチャーが軽くて重ねづけしやすい！朝の化粧ノリが全然違って、ファンデーションの量が半分になりました。</p>
+    </div>
+    <div class="voice-card2 reveal stagger-1">
+      <div class="voice-top">
+        <div class="voice-avatar">B</div>
+        <div class="voice-info"><div class="name">40代 / 敏感肌</div><div class="stars">★★★★★</div></div>
+      </div>
+      <p>敏感肌の私でも刺激ゼロで驚きました。もうリピート3本目です。家族にもすすめて、母と一緒に使っています。</p>
+    </div>
+  </div>
+
+  <!-- Wave divider -->
+  <div class="wave-divider" style="margin-top:-1px">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none" style="height:40px">
+      <path d="M0 20 Q300 50 600 20 T1200 20 V0 H0Z" fill="#fff9fb"/>
+      <path d="M0 0 Q300 40 600 10 T1200 25 V60 H0Z" fill="#ffe4ef" opacity=".4"/>
+    </svg>
+  </div>
+
+  <div class="lp2-price">
+    <h2 class="reveal">初回限定特別価格</h2>
+    <div class="price-card reveal-scale">
+      <div class="ribbon">66%OFF</div>
+      <div class="original">通常価格 ¥9,800</div>
+      <div class="price-main"><span>¥</span>3,278</div>
+      <div class="tax">（税込・送料無料）</div>
+    </div>
+    <div class="notes reveal">※ 定期便ではありません。お届けは1回のみ。お届け後の返品OK。</div>
+    <div class="cta-pulse reveal" style="border-radius:32px;display:inline-block">
+      <button class="btn-lp2">お得なセットを注文する →</button>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="lp2-section white">
+    <h2 class="reveal">よくある質問</h2>
+    <div style="max-width:560px;margin:32px auto 0" class="reveal">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">敏感肌でも使えますか？<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>はい。パラベン・アルコール・合成着色料・合成香料は不使用です。皮膚科医の監修のもと、敏感肌パッチテスト済みです。</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">定期便に自動で切り替わりませんか？<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>いいえ。初回限定セットは1回きりのお届けです。定期便への自動移行は一切ございません。</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">返品はできますか？<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>商品到着後7日以内であれば、開封済みでも返品可能です。万が一お肌に合わなかった場合はお気軽にご連絡ください。</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     LP3: スクール・教育
+     ================================================================ -->
+<div class="lp-preview-frame" id="lp3">
+  <div class="browser-bar">
+    <span class="browser-dot r"></span><span class="browser-dot y"></span><span class="browser-dot g"></span>
+    <span class="browser-url">https://webdesign-school.example.com</span>
+  </div>
+
+  <div class="lp3-hero">
+    <div class="lp3-hero-bg">
+      <div class="lp3-dots"></div>
+      <div class="lp3-glow"></div>
+    </div>
+    <div class="content">
+      <div class="badge reveal">オンライン完結・未経験歓迎</div>
+      <h1 class="reveal">Webデザインで<br><em>フリーランスになる</em></h1>
+      <p class="sub reveal">3ヶ月の実践カリキュラムで、制作会社・フリーランスへのルートを開く</p>
+      <div class="cta-pulse reveal" style="border-radius:10px">
+        <button class="btn-lp3">無料カウンセリングを予約する →</button>
+      </div>
+      <p class="reveal" style="font-size:12px;color:rgba(255,255,255,.35);margin-top:14px">※ 無理な入学の勧誘は一切いたしません</p>
+    </div>
+  </div>
+
+  <div class="lp3-numbers">
+    <div class="lp3-num-item reveal"><div class="val" data-count="1200">0</div><div class="lbl">卒業生数</div></div>
+    <div class="lp3-num-item reveal stagger-1"><div class="val" data-count="89" data-suffix="%">0</div><div class="lbl">転職・独立率</div></div>
+    <div class="lp3-num-item reveal stagger-2"><div class="val" data-count="4.8" data-decimal="1">0</div><div class="lbl">受講満足度</div></div>
+    <div class="lp3-num-item reveal stagger-3"><div class="val" data-count="200">0</div><div class="lbl">提携企業数</div></div>
+  </div>
+
+  <!-- Media -->
+  <div style="padding:28px 40px;background:#fff;border-bottom:1px solid #f0f0f0">
+    <p style="text-align:center;font-size:12px;color:#bbb;margin-bottom:12px;font-weight:500;letter-spacing:.1em">掲載メディア</p>
+    <div class="media-logos reveal">
+      <span class="media-logo">EdTech Media</span>
+      <span class="media-logo">Schoo</span>
+      <span class="media-logo">TechAcademy</span>
+      <span class="media-logo">@IT</span>
+    </div>
+  </div>
+
+  <div class="lp3-section gray">
+    <div style="text-align:center"><span class="lp3-tag reveal">CURRICULUM</span></div>
+    <h2 class="reveal">3ヶ月のカリキュラム</h2>
+    <p class="sec-sub reveal">基礎 → 実践 → 案件獲得まで、一気通貫で学べます</p>
+    <div class="curr-timeline2">
+      <div class="curr-item2 reveal">
+        <div class="week">Week 1 – 3</div>
+        <h3>デザインの基礎</h3>
+        <p>色彩理論・タイポグラフィ・レイアウトの原則を学び、デザインの「なぜ」を理解します。</p>
+      </div>
+      <div class="curr-item2 reveal stagger-1">
+        <div class="week">Week 4 – 6</div>
+        <h3>Figmaマスター</h3>
+        <p>コンポーネント設計からインタラクティブプロトタイプまで、実務水準のツール操作を習得。</p>
+      </div>
+      <div class="curr-item2 reveal stagger-2">
+        <div class="week">Week 7 – 9</div>
+        <h3>コーディング基礎</h3>
+        <p>HTML/CSSでデザインカンプを忠実にコーディング。レスポンシブ対応・アニメーションまで。</p>
+      </div>
+      <div class="curr-item2 reveal stagger-3">
+        <div class="week">Week 10 – 12</div>
+        <h3>案件獲得・営業</h3>
+        <p>ポートフォリオ作成から提案書テンプレート、価格設定まで。卒業後すぐ動ける状態に。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp3-section white">
+    <div style="text-align:center"><span class="lp3-tag reveal">INSTRUCTOR</span></div>
+    <h2 class="reveal">講師紹介</h2>
+    <p class="sec-sub reveal">現役で活躍するプロが直接指導</p>
+    <div class="lp3-instructor2 reveal-scale">
+      <div class="lp3-avatar2">田中</div>
+      <div>
+        <div class="inst-name">田中 誠一</div>
+        <div class="inst-title">現役Webデザイナー / 本スクール代表</div>
+        <p>元・広告代理店クリエイティブ部門勤務。独立後8年で制作実績200件超。「挫折させないカリキュラム」をモットーに、受講生一人ひとりに合わせたフィードバックを大切にしています。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp3-section gray">
+    <div style="text-align:center"><span class="lp3-tag reveal">PLAN</span></div>
+    <h2 class="reveal">プランを選ぶ</h2>
+    <p class="sec-sub reveal">どちらのプランも全カリキュラムを受講できます</p>
+    <div class="plan-grid2">
+      <div class="plan-card2 reveal">
+        <div class="plan-name">スタンダード</div>
+        <div class="plan-price">¥78,000<span>（税込）</span></div>
+        <div class="plan-note">3ヶ月 / 動画+テキスト教材</div>
+        <ul>
+          <li>全カリキュラム受講</li>
+          <li>課題フィードバック</li>
+          <li>Slackコミュニティ参加</li>
+          <li>卒業後も教材閲覧可能</li>
+        </ul>
+        <button>このプランで始める →</button>
+      </div>
+      <div class="plan-card2 featured reveal stagger-1">
+        <div class="plan-name">メンタリング付き</div>
+        <div class="plan-price">¥128,000<span>（税込）</span></div>
+        <div class="plan-note">3ヶ月 / 週1回マンツーマン</div>
+        <ul>
+          <li>全カリキュラム受講</li>
+          <li>週1回 1on1メンタリング</li>
+          <li>ポートフォリオ個別添削</li>
+          <li>案件紹介サポート</li>
+          <li>卒業後3ヶ月サポート延長</li>
+        </ul>
+        <button>このプランで始める →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="lp3-section white">
+    <div style="text-align:center"><span class="lp3-tag reveal">FAQ</span></div>
+    <h2 class="reveal">よくある質問</h2>
+    <div style="max-width:560px;margin:32px auto 0" class="reveal">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">プログラミング未経験でもついていけますか？<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>はい。受講生の85%がプログラミング未経験です。基礎から丁寧に解説し、わからない箇所はSlackで即日回答しています。</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">仕事をしながらでも学習できますか？<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>週10〜15時間の学習時間を推奨しています。動画教材はいつでも視聴可能で、週末にまとめて取り組む方も多いです。</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">卒業後のサポートはありますか？<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>スタンダードプランは教材の永久閲覧権、メンタリングプランは卒業後3ヶ月のサポート延長と案件紹介サポートが含まれます。</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp3-cta-bottom">
+    <div class="dot-bg"></div>
+    <div class="content">
+      <p class="reveal">まずは無料カウンセリングで、あなたに合ったプランをご提案します</p>
+      <div class="cta-pulse reveal" style="border-radius:10px">
+        <button class="btn-lp3">無料カウンセリングを予約する →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<footer class="portfolio-footer">
+  <p>これらはLP制作スキルを示すためのサンプルです。実在の商品・サービスではありません。</p>
+</footer>
+
+<script>
+/* Tab switching */
+function showLP(n,btn){
+  document.querySelectorAll('.lp-preview-frame').forEach(f=>f.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('lp'+n).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:document.querySelector('.lp-container').offsetTop-80,behavior:'smooth'});
+  initObservers();
+}
+
+/* Scroll reveal */
+function initObservers(){
+  const els=document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-scale');
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');countUp(e.target)}})
+  },{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+  els.forEach(el=>{if(!el.classList.contains('visible'))obs.observe(el)});
+}
+
+/* Count-up animation */
+function countUp(el){
+  const nums=el.querySelectorAll('[data-count]');
+  nums.forEach(n=>{
+    if(n.dataset.counted) return;
+    n.dataset.counted='1';
+    const target=parseFloat(n.dataset.count);
+    const prefix=n.dataset.prefix||'';
+    const suffix=n.dataset.suffix||'';
+    const decimal=parseInt(n.dataset.decimal)||0;
+    const isLarge=target>1000;
+    const duration=1200;
+    const start=performance.now();
+    function tick(now){
+      const p=Math.min((now-start)/duration,1);
+      const ease=1-Math.pow(1-p,3);
+      let val=target*ease;
+      if(decimal>0){
+        n.textContent=prefix+val.toFixed(decimal)+suffix;
+      } else if(isLarge){
+        n.textContent=prefix+Math.floor(val).toLocaleString()+suffix;
+      } else {
+        n.textContent=prefix+Math.floor(val)+suffix;
+      }
+      if(p<1) requestAnimationFrame(tick);
+      else {
+        if(decimal>0) n.textContent=prefix+target.toFixed(decimal)+suffix;
+        else if(isLarge) n.textContent=prefix+target.toLocaleString()+suffix;
+        else n.textContent=prefix+target+suffix;
+        if(target>=500 && !suffix) n.textContent+='+';
+      }
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* FAQ accordion */
+function toggleFaq(el){
+  const a=el.nextElementSibling;
+  const isOpen=el.classList.contains('open');
+  el.parentElement.parentElement.querySelectorAll('.faq-q').forEach(q=>{q.classList.remove('open');q.nextElementSibling.classList.remove('open')});
+  if(!isOpen){el.classList.add('open');a.classList.add('open')}
+}
+
+/* Init on load */
+document.addEventListener('DOMContentLoaded',initObservers);
+</script>
+</body>
+</html>
